@@ -1,0 +1,31 @@
+name: test
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  node:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        node: [20, 22, 24]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Fixed version passes all tests
+        run: npm test
+      - name: Hardening tests pass on the fixed version
+        run: npm run test:hardening
+      - name: Hardening tests pass on the broken version too (shared input and server checks)
+        run: npm run test:hardening:before
+      - name: Broken version fails exactly the 10 documented tests
+        shell: bash
+        run: |
+          status=0
+          output=$(npm run test:before 2>&1) || status=$?
+          echo "$output" | tail -n 25
+          if [ "$status" -eq 0 ]; then echo "broken version passed"; exit 1; fi
+          echo "$output" | grep -E "^ℹ fail 10$" || { echo "expected exactly 10 failing tests"; exit 1; }
