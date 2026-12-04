@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Invoice tracker</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <svg class="mark" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 2.5h10v15l-2.5-1.5-2.5 1.5-2.5-1.5L5 17.5z"/><path d="M8 7h4M8 10.5h4"/></svg>
+    <h1>Invoice tracker</h1>
+    <button type="button" id="open-add" class="primary" aria-expanded="false" aria-controls="add-panel">Add invoice</button>
+  </header>
+  <main>
+    <div id="summary" class="stats"></div>
+    <section class="panel" id="add-panel" aria-labelledby="new-title" hidden>
+      <h2 id="new-title">New invoice</h2>
+      <form id="add-form">
+        <label class="field field-wide"><span>Invoice number</span><input id="f-number" name="number" maxlength="40" required></label>
+        <label class="field field-wide"><span>Customer</span><input name="customer" maxlength="200" required></label>
+        <label class="field field-wide"><span>Customer email</span><input name="email" type="email" maxlength="254" required></label>
+        <label class="field"><span>Amount</span><span class="money"><input name="amount" type="number" step="0.01" min="0.01" max="1000000000" inputmode="decimal" required></span></label>
+        <label class="field"><span>Due date</span><input name="dueDate" type="date" min="2000-01-01" max="2100-12-31" required></label>
+        <div class="form-actions">
+          <button type="button" id="cancel-add">Cancel</button>
+          <button type="submit" id="save-invoice" class="primary">Save invoice</button>
+        </div>
+      </form>
+    </section>
+    <p id="message" role="status"></p>
+    <section class="panel table-panel" aria-labelledby="list-title">
+      <h2 id="list-title">Invoices</h2>
+      <table>
+        <thead><tr><th>Number</th><th>Customer</th><th>Due</th><th>Status</th><th>Amount</th><th><span class="sr-only">Action</span></th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </section>
+  </main>
+  <script src="view.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

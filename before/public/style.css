@@ -1,0 +1,512 @@
+/*
+  Tokens. Anchor hue 255 (cool blue-grey, like ledger paper). Every neutral carries that tint.
+  The accent is one blue, spent on the Add invoice and Save invoice buttons (never both at once) plus focus rings.
+  Status colours (red, amber, green) sit far from 255 so a status is never mistaken for the accent.
+  Font: the page must work offline with no web fonts, so the stack names faces that ship with the
+  operating system (Avenir Next on macOS and iOS, Segoe UI on Windows) before the generic fallbacks.
+*/
+:root {
+  color-scheme: light dark;
+
+  --paper: oklch(96.5% 0.008 255);      /* page ground */
+  --surface: oklch(99% 0.004 255);      /* cards, inputs: not pure white */
+  --surface-2: oklch(95.5% 0.01 255);   /* table head, row hover */
+  --ink: oklch(21% 0.02 255);           /* primary text, 15:1 on surface */
+  --ink-2: oklch(45% 0.025 255);        /* muted text, 7:1 on surface */
+  --line: oklch(91% 0.01 255);          /* the one hairline */
+  --line-strong: oklch(62% 0.02 255);   /* control borders, 3:1 on surface */
+  --accent: oklch(50% 0.17 255);        /* Add invoice only */
+  --accent-hover: oklch(44% 0.17 255);
+  --accent-ink: oklch(98.5% 0.008 255); /* text on accent, 6:1 */
+  --focus: oklch(56% 0.2 255);          /* focus ring, louder than the accent */
+
+  --late-bg: oklch(95% 0.03 25);
+  --late-ink: oklch(42% 0.15 25);
+  --late-line: oklch(82% 0.07 25);
+  --due-bg: oklch(95% 0.035 85);
+  --due-ink: oklch(40% 0.08 75);
+  --paid-bg: oklch(95% 0.035 165);
+  --paid-ink: oklch(38% 0.09 165);
+  --paid-line: oklch(82% 0.07 165);
+
+  --shadow: 0 1px 2px oklch(25% 0.03 255 / 0.07);
+
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px;
+  --r-card: 12px; --r-ctl: 8px; --r-pill: 999px;
+  --page: 1024px;
+  --gutter: 16px;
+
+  --font: "Avenir Next", "Segoe UI Variable Text", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+  --t-xs: 12px; --t-sm: 14px; --t-md: 16px; --t-lg: 20px; --t-xl: 28px;
+
+  --motion-micro: 120ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (min-width: 720px) {
+  :root { --gutter: 24px; }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: oklch(15% 0.012 255);
+    --surface: oklch(19% 0.014 255);
+    --surface-2: oklch(22.5% 0.016 255);
+    --ink: oklch(94% 0.008 255);
+    --ink-2: oklch(76% 0.014 255);
+    --line: oklch(29% 0.016 255);
+    --line-strong: oklch(58% 0.02 255);
+    --accent: oklch(64% 0.15 255);
+    --accent-hover: oklch(70% 0.15 255);
+    --accent-ink: oklch(14% 0.02 255);
+    --focus: oklch(72% 0.17 255);
+
+    --late-bg: oklch(27% 0.06 25);
+    --late-ink: oklch(86% 0.09 25);
+    --late-line: oklch(45% 0.1 25);
+    --due-bg: oklch(27% 0.05 85);
+    --due-ink: oklch(86% 0.09 85);
+    --paid-bg: oklch(26% 0.05 165);
+    --paid-ink: oklch(85% 0.1 165);
+    --paid-line: oklch(44% 0.08 165);
+
+    --shadow: 0 1px 2px oklch(5% 0.02 255 / 0.4);
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; overflow-x: clip; }
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 var(--t-sm) / 1.5 var(--font);
+  font-variant-numeric: tabular-nums;
+  overflow-x: clip;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---- header ---- */
+.top {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  max-width: var(--page);
+  margin: 0 auto;
+  padding: var(--s6) var(--gutter) var(--s4);
+}
+
+.top h1 { flex: 1; min-width: 0; }
+
+[hidden] { display: none !important; }
+
+.mark {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  padding: 6px;
+  border-radius: var(--r-ctl);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+h1 {
+  margin: 0;
+  font: 600 var(--t-lg) / 1.2 var(--font);
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+h2 {
+  margin: 0;
+  font: 600 var(--t-md) / 1.3 var(--font);
+  text-wrap: balance;
+}
+
+main {
+  display: grid;
+  gap: var(--s4);
+  max-width: var(--page);
+  margin: 0 auto;
+  padding: 0 var(--gutter) var(--s7);
+}
+
+/* ---- summary cards ---- */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s3);
+  min-height: 108px;
+}
+
+@media (min-width: 900px) {
+  .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s4); }
+}
+
+.stat,
+.panel {
+  min-width: 0;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow);
+}
+
+.stat { position: relative; padding: var(--s4); }
+
+.stat p { margin: 0; }
+
+.stat-label {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  color: var(--ink-2);
+  font-size: var(--t-xs);
+  line-height: 1.4;
+}
+
+.stat-dot {
+  position: absolute;
+  top: 21px;
+  left: 4px;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--r-pill);
+  background: var(--late-ink);
+}
+
+.stat-value {
+  margin-top: var(--s1);
+  white-space: nowrap;
+  font: 600 var(--t-xl) / 1.2 var(--font);
+  letter-spacing: -0.02em;
+}
+
+.stat-long { font-size: var(--t-lg); }
+
+.stat-sub {
+  min-height: 1.4em;
+  margin-top: var(--s1);
+  color: var(--ink-2);
+  font-size: var(--t-xs);
+  line-height: 1.4;
+}
+
+@media (max-width: 719px) {
+  .stat-value { font-size: var(--t-lg); }
+  .stats:has(.stat-long) { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ---- panels ---- */
+.panel { padding: var(--s5) var(--gutter); }
+
+@media (min-width: 720px) {
+  .panel { padding: var(--s5); }
+}
+
+.panel > h2 { margin-bottom: var(--s4); }
+
+/* ---- form ---- */
+#add-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s4);
+}
+
+.field { display: block; min-width: 0; }
+.field-wide { grid-column: 1 / -1; }
+
+.field > span:first-child {
+  display: block;
+  margin-bottom: var(--s1);
+  color: var(--ink-2);
+  font-size: var(--t-xs);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+input {
+  display: block;
+  width: 100%;
+  height: 44px;
+  padding: 0 var(--s3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-ctl);
+  outline: 2px solid transparent;
+  outline-offset: 1px;
+  background: var(--surface);
+  color: var(--ink);
+  font: 400 var(--t-md) / 1.2 var(--font);
+  font-variant-numeric: tabular-nums;
+  transition: background-color var(--motion-micro) var(--ease-out);
+}
+
+input:focus-visible { outline-color: var(--focus); }
+
+input:disabled { opacity: 0.55; background: var(--surface-2); color: var(--ink-2); cursor: not-allowed; }
+
+@media (hover: hover) {
+  input:hover { background: var(--surface-2); }
+}
+
+@media (max-width: 400px) {
+  #add-form .field { grid-column: 1 / -1; }
+}
+
+@media (min-width: 720px) {
+  #add-form { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .field-wide { grid-column: auto; }
+}
+
+/* ---- buttons ---- */
+button {
+  height: 44px;
+  padding: 0 var(--s4);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-ctl);
+  background: var(--surface);
+  color: var(--ink);
+  font: 600 var(--t-sm) / 1 var(--font);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--motion-micro) var(--ease-out), border-color var(--motion-micro) var(--ease-out);
+}
+
+button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+button:active { transform: translateY(1px); }
+button:disabled { opacity: 0.55; cursor: not-allowed; }
+
+@media (hover: hover) {
+  button:hover { background: var(--surface-2); }
+}
+
+button.primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+@media (hover: hover) {
+  button.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+}
+
+/* while the form is open, Save invoice is the one accent control: the header button is hidden */
+button.primary[aria-expanded="true"] { visibility: hidden; }
+
+.form-actions { grid-column: 1 / -1; display: flex; gap: var(--s3); }
+.form-actions button { flex: 1; }
+
+@media (min-width: 720px) {
+  .form-actions { grid-column: 3; align-self: end; justify-content: flex-end; }
+  .form-actions button { flex: none; min-width: 108px; }
+}
+
+/* money field: a dollar sign inside the box, so a person types 250, not $250 */
+.money { position: relative; display: block; margin: 0; }
+.money::before {
+  content: "$";
+  position: absolute;
+  top: 0;
+  left: var(--s3);
+  line-height: 44px;
+  color: var(--ink-2);
+  font-size: var(--t-md);
+  pointer-events: none;
+}
+.money input { padding-left: var(--s5); }
+
+/* ---- message ---- */
+#message {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s3);
+  margin: 0;
+  padding: var(--s3) var(--s4);
+  border: 1px solid;
+  border-radius: var(--r-ctl);
+  font-weight: 600;
+  text-wrap: pretty;
+}
+
+#message:empty { display: none; }
+
+#message::before {
+  content: "";
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+}
+
+#message.error { background: var(--late-bg); border-color: var(--late-line); color: var(--late-ink); }
+#message.success { background: var(--paid-bg); border-color: var(--paid-line); color: var(--paid-ink); }
+
+#message.error::before {
+  content: "!";
+  display: grid;
+  place-items: center;
+  border: 2px solid currentColor;
+  border-radius: var(--r-pill);
+  font-size: var(--t-xs);
+  line-height: 1;
+}
+
+#message.success::before {
+  width: 6px;
+  height: 11px;
+  margin: 2px 6px 0 6px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+/* ---- table ---- */
+.table-panel { padding: var(--s5) 0 0; overflow: hidden; }
+.table-panel > h2 { padding: 0 var(--gutter); }
+
+@media (min-width: 720px) {
+  .table-panel > h2 { padding: 0 var(--s5); }
+}
+
+table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+
+th {
+  padding: var(--s3) var(--s4);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font-size: var(--t-xs);
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: left;
+}
+
+td {
+  height: 64px;
+  min-width: 0;
+  padding: var(--s3) var(--s4);
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+tbody tr:last-child td { border-bottom: 0; }
+
+th:nth-child(1), td:nth-child(1) { width: 13%; padding-left: var(--s5); }
+th:nth-child(2), td:nth-child(2) { width: 24%; }
+th:nth-child(3), td:nth-child(3) { width: 15%; }
+th:nth-child(4), td:nth-child(4) { width: 11%; }
+th:nth-child(5), td:nth-child(5) { width: 17%; text-align: right; white-space: nowrap; }
+th:nth-child(6), td:nth-child(6) { width: 20%; padding-right: var(--s5); text-align: right; }
+
+td:nth-child(1), td:nth-child(5) { font-weight: 600; }
+
+.name, .sub, time { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.name { font-weight: 600; }
+.sub { color: var(--ink-2); font-size: var(--t-xs); line-height: 1.4; }
+
+tr.late td:nth-child(3) .sub { color: var(--late-ink); font-weight: 600; }
+
+@media (hover: hover) {
+  tbody tr:not(.empty):hover td { background: var(--surface-2); }
+}
+
+td button { height: 36px; margin-top: -8px; padding: 0 var(--s3); }
+
+/* a reminder for an invoice that is not late yet is quieter than one that is */
+td button.quiet { border-color: transparent; background: transparent; color: var(--ink-2); }
+
+@media (hover: hover) {
+  td button.quiet:hover { background: var(--surface-2); color: var(--ink); }
+}
+
+/* an empty or failed list shows no column headers over nothing */
+table:has(tr.empty) thead { display: none; }
+
+/* money field: no spinner arrows */
+input[type="number"] { appearance: textfield; -moz-appearance: textfield; }
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+
+.pill {
+  display: inline-flex;
+  margin-top: -1px;
+  align-items: center;
+  gap: var(--s1);
+  height: 24px;
+  padding: 0 var(--s2);
+  border-radius: var(--r-pill);
+  font-size: var(--t-xs);
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.pill svg { flex: none; width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+
+.pill-late { background: var(--late-bg); color: var(--late-ink); }
+.pill-due { background: var(--due-bg); color: var(--due-ink); }
+.pill-paid { background: var(--paid-bg); color: var(--paid-ink); }
+
+/* ---- empty state ---- */
+tr.empty td { height: auto; padding: var(--s7) var(--s4); border-bottom: 0; text-align: center; }
+.empty-box { display: grid; justify-items: center; gap: var(--s2); color: var(--ink-2); }
+.empty-box svg { width: 32px; height: 32px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.empty-box strong { color: var(--ink); font-size: var(--t-md); font-weight: 600; }
+.empty-box p { margin: 0; }
+.empty-box button { margin-top: var(--s2); }
+.empty-box.is-error svg, .empty-box.is-error strong { color: var(--late-ink); }
+/* the failure is said once: in the list, where the action is */
+main:has(.is-error) #message { display: none; }
+
+/* ---- narrow screens: each invoice becomes one card-like row ---- */
+@media (max-width: 839px) {
+  table, tbody { display: block; }
+
+  thead { display: none; }
+
+  tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "num status" "cust cust" "due amt" "act act";
+    gap: var(--s2) var(--s3);
+    padding: var(--s4);
+    border-top: 1px solid var(--line);
+  }
+
+  tbody tr.empty { display: block; padding: 0; }
+
+  td, td:nth-child(n) { display: block; width: auto; height: auto; padding: 0; border: 0; text-align: left; }
+  td:nth-child(1) { grid-area: num; align-self: center; }
+  td:nth-child(2) { grid-area: cust; }
+  td:nth-child(3) { grid-area: due; align-self: end; }
+  td:nth-child(4) { grid-area: status; justify-self: end; }
+  td:nth-child(5) { grid-area: amt; align-self: end; justify-self: end; font-size: var(--t-md); }
+  td:nth-child(6) { grid-area: act; text-align: right; }
+  td:nth-child(6):empty { display: none; }
+  td:nth-child(6) button { height: 44px; margin-top: 0; }
+  tr.empty td { padding: var(--s7) var(--s4); text-align: center; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

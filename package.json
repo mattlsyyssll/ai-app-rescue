@@ -1,0 +1,18 @@
+{
+  "name": "ai-app-rescue",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A broken AI-built app, the fixed version, and tests that fail before and pass after.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node scripts/run.js after core",
+    "test:before": "node scripts/run.js before core",
+    "test:hardening": "node scripts/run.js after hardening",
+    "test:hardening:before": "node scripts/run.js before hardening",
+    "start": "node after/server.js",
+    "start:before": "node before/server.js"
+  }
+}

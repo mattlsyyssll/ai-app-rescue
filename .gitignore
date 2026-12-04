@@ -1,0 +1,10 @@
+node_modules/
+.DS_Store
+*.log
+.env
+.env.*
+*.sqlite
+*.sqlite3
+*.db
+data/
+package-lock.json
